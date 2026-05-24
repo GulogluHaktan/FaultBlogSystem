@@ -1,0 +1,37 @@
+@model AdminUserEditViewModel
+@{
+    ViewData["Title"] = "Kullanıcı Düzenle";
+}
+<div class="form-card">
+    <p class="eyebrow">Yönetim</p>
+    <h1>Kullanıcı düzenle</h1>
+    @if (!Model.IsActive)
+    {
+        <div class="alert alert-secondary">Bu kullanıcı pasif durumdadır ve giriş yapamaz.</div>
+    }
+    <form method="post" asp-action="Edit">
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="IsActive" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary"></div>
+        <div class="mb-3">
+            <label asp-for="UserName" class="form-label"></label>
+            <input asp-for="UserName" class="form-control" />
+            <span asp-validation-for="UserName" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Role" class="form-label"></label>
+            <select asp-for="Role" asp-items="Html.GetEnumSelectList<UserRole>()" class="form-select"></select>
+            <span asp-validation-for="Role" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-dark">Kaydet</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

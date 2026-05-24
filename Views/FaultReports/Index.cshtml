@@ -1,0 +1,56 @@
+@model IReadOnlyList<FaultReport>
+@{
+    ViewData["Title"] = "Arızalar";
+    var staffView = User.IsInRole(UserRole.Moderator.ToString()) || User.IsInRole(UserRole.Admin.ToString());
+}
+<div class="section-heading page-heading">
+    <div>
+        <p class="eyebrow">Arıza takibi</p>
+        <h1>@(staffView ? "Tüm arıza kayıtları" : "Arıza kayıtlarım")</h1>
+    </div>
+    <a class="btn btn-dark" asp-action="Create">Yeni Arıza Bildir</a>
+</div>
+<div class="table-card">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">Görüntülenecek arıza kaydı bulunmuyor.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Başlık</th>
+                        @if (staffView)
+                        {
+                            <th>Kullanıcı</th>
+                        }
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var report in Model)
+                    {
+                        <tr>
+                            <td>@report.Title</td>
+                            @if (staffView)
+                            {
+                                <td>@report.CreatedByUser.UserName</td>
+                            }
+                            <td>@report.OpenedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                            <td>
+                                <span class="status-badge @(report.Status == FaultStatus.Open ? "status-open" : "status-closed")">
+                                    @(report.Status == FaultStatus.Open ? "Açık" : "Kapandı")
+                                </span>
+                            </td>
+                            <td><a asp-action="Details" asp-route-id="@report.Id">Detay</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

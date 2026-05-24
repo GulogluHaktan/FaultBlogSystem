@@ -1,0 +1,51 @@
+@model IReadOnlyList<User>
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+<div class="section-heading page-heading">
+    <div>
+        <p class="eyebrow">Yönetim</p>
+        <h1>Kullanıcılar</h1>
+    </div>
+</div>
+<div class="table-card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Kullanıcı</th>
+                    <th>E-posta</th>
+                    <th>Rol</th>
+                    <th>Durum</th>
+                    <th>Kayıt Tarihi</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var account in Model)
+                {
+                    <tr>
+                        <td>@account.UserName</td>
+                        <td>@account.Email</td>
+                        <td>@account.Role</td>
+                        <td>
+                            <span class="status-badge @(account.IsActive ? "status-closed" : "status-disabled")">
+                                @(account.IsActive ? "Aktif" : "Pasif")
+                            </span>
+                        </td>
+                        <td>@account.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</td>
+                        <td class="action-cell">
+                            <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@account.Id">Düzenle</a>
+                            @if (account.IsActive)
+                            {
+                                <form method="post" asp-action="Deactivate" asp-route-id="@account.Id">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Pasifleştir</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

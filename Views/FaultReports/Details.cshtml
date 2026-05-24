@@ -1,0 +1,48 @@
+@model FaultReport
+@{
+    ViewData["Title"] = Model.Title;
+    var staffView = User.IsInRole(UserRole.Moderator.ToString()) || User.IsInRole(UserRole.Admin.ToString());
+}
+<div class="detail-card">
+    <div class="detail-title-row">
+        <div>
+            <p class="eyebrow">Arıza kaydı #@Model.Id</p>
+            <h1>@Model.Title</h1>
+        </div>
+        <span class="status-badge @(Model.Status == FaultStatus.Open ? "status-open" : "status-closed")">
+            @(Model.Status == FaultStatus.Open ? "Açık" : "Çözüldü")
+        </span>
+    </div>
+    @if (staffView)
+    {
+        <p class="card-meta">Bildiren: @Model.CreatedByUser.UserName (@Model.CreatedByUser.Email)</p>
+    }
+    <dl class="detail-grid">
+        <dt>Açılış tarihi</dt>
+        <dd>@Model.OpenedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+        @if (Model.ClosedAt.HasValue)
+        {
+            <dt>Kapanış tarihi</dt>
+            <dd>@Model.ClosedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+        }
+        <dt>Tahmini parçalar</dt>
+        <dd>@(string.IsNullOrWhiteSpace(Model.EstimatedPartsText) ? "Belirtilmedi" : Model.EstimatedPartsText)</dd>
+        <dt>Problem açıklaması</dt>
+        <dd class="description-text">@Model.ProblemDescription</dd>
+    </dl>
+    <div class="action-row">
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye Dön</a>
+        @if (staffView && Model.Status == FaultStatus.Open)
+        {
+            <form method="post" asp-action="Close" asp-route-id="@Model.Id">
+                <button type="submit" class="btn btn-success">Çözüldü Olarak Kapat</button>
+            </form>
+        }
+        @if (User.IsInRole(UserRole.Admin.ToString()))
+        {
+            <form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+                <button type="submit" class="btn btn-outline-danger">Kaydı Sil</button>
+            </form>
+        }
+    </div>
+</div>

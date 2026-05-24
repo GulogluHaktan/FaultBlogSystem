@@ -1,0 +1,52 @@
+@model BlogDetailsViewModel
+@inject FaultBlogSystem.Services.MarkdownService Markdown
+@{
+    ViewData["Title"] = Model.Blog.Title;
+}
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css" />
+}
+<article class="detail-card">
+    <p class="eyebrow">Blog</p>
+    <h1>@Model.Blog.Title</h1>
+    <p class="card-meta">@Model.Blog.CreatedByUser.UserName · @Model.Blog.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</p>
+    <div class="article-content markdown-content">@Html.Raw(Markdown.ToSafeHtml(Model.Blog.Content))</div>
+    @if (User.IsInRole(UserRole.Moderator.ToString()) || User.IsInRole(UserRole.Admin.ToString()))
+    {
+        <form method="post" asp-action="Delete" asp-route-id="@Model.Blog.Id" class="destructive-action">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Yazıyı Sil</button>
+        </form>
+    }
+</article>
+<section class="comments-section">
+    <h2>Yorumlar</h2>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form method="post" asp-action="Comment" asp-route-id="@Model.Blog.Id" class="comment-form">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <label asp-for="Comment.Content" class="form-label"></label>
+            <textarea asp-for="Comment.Content" class="form-control mb-2 markdown-editor markdown-editor-small"></textarea>
+            <span asp-validation-for="Comment.Content" class="text-danger"></span>
+            <button type="submit" class="btn btn-dark mt-3">Yorum Ekle</button>
+        </form>
+    }
+    else
+    {
+        <p class="muted-panel">Yorum yapmak için <a asp-controller="Auth" asp-action="Login">giriş yapın</a>.</p>
+    }
+    @if (Model.Blog.BlogResponses.Count == 0)
+    {
+        <p class="empty-state">Henüz yorum bulunmuyor.</p>
+    }
+    @foreach (var response in Model.Blog.BlogResponses)
+    {
+        <div class="comment-card">
+            <div class="card-meta">@response.User.UserName · @response.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+            <div class="markdown-content">@Html.Raw(Markdown.ToSafeHtml(response.Content))</div>
+        </div>
+    }
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+}

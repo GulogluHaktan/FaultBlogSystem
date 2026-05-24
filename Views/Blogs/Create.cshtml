@@ -1,0 +1,29 @@
+@model BlogCreateViewModel
+@{
+    ViewData["Title"] = "Yeni Blog Yazısı";
+}
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css" />
+}
+<div class="form-card wide-card">
+    <h1>Yeni blog yazısı</h1>
+    <form method="post" asp-action="Create">
+        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary"></div>
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Content" class="form-label"></label>
+            <textarea asp-for="Content" class="form-control text-area-large markdown-editor"></textarea>
+            <span asp-validation-for="Content" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-dark">Yayınla</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+}

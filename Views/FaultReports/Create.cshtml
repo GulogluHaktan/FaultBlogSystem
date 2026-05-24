@@ -1,0 +1,38 @@
+@model FaultReportCreateViewModel
+@{
+    ViewData["Title"] = "Yeni Arıza Bildirimi";
+}
+<div class="form-card wide-card">
+    <p class="eyebrow">Yeni kayıt</p>
+    <h1>Arıza bildirimi oluştur</h1>
+    <form method="post" asp-action="Create">
+        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary"></div>
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ProblemDescription" class="form-label"></label>
+            <textarea asp-for="ProblemDescription" class="form-control text-area-medium"></textarea>
+            <span asp-validation-for="ProblemDescription" class="text-danger"></span>
+        </div>
+        <div class="mb-4 parts-control" data-parts-control data-search-url="@Url.Action("Search", "CarParts")">
+            <label class="form-label" for="partsSearch">Tahmin edilen parçalar</label>
+            <div class="parts-input-row">
+                <input id="partsSearch" type="text" class="form-control" autocomplete="off" placeholder="Örnek: Akü" data-parts-input />
+                <button type="button" class="btn btn-outline-secondary" data-parts-add>Ekle</button>
+            </div>
+            <div class="suggestion-list d-none" data-parts-suggestions></div>
+            <div class="chip-list" data-parts-chips></div>
+            <input asp-for="EstimatedPartsText" type="hidden" data-parts-hidden />
+            <span asp-validation-for="EstimatedPartsText" class="text-danger"></span>
+            <div class="form-text">Bir öneri seçin veya yazdığınız parçayı Enter ile ekleyin.</div>
+        </div>
+        <button type="submit" class="btn btn-dark">Kaydı Oluştur</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

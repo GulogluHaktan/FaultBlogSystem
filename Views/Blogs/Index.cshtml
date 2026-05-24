@@ -1,0 +1,34 @@
+@model IReadOnlyList<Blog>
+@{
+    ViewData["Title"] = "Blog";
+}
+<div class="section-heading page-heading">
+    <div>
+        <p class="eyebrow">Bilgi merkezi</p>
+        <h1>Blog yazıları</h1>
+    </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-dark" asp-action="Create">Yeni Yazı</a>
+    }
+</div>
+<div class="row g-4">
+    @if (Model.Count == 0)
+    {
+        <div class="col-12"><div class="empty-state">Henüz yayınlanmış yazı yok.</div></div>
+    }
+    @foreach (var blog in Model)
+    {
+        <div class="col-md-6">
+            <article class="content-card h-100">
+                <p class="card-meta">@blog.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy") · @blog.CreatedByUser.UserName</p>
+                <h2>@blog.Title</h2>
+                <p class="card-summary">@blog.Content</p>
+                <div class="card-links">
+                    <a asp-action="Details" asp-route-id="@blog.Id">Oku ve yorumları gör</a>
+                    <span>@blog.BlogResponses.Count yorum</span>
+                </div>
+            </article>
+        </div>
+    }
+</div>

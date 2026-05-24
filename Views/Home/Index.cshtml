@@ -1,0 +1,46 @@
+@model IReadOnlyList<Blog>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+<section class="hero-section">
+    <div class="hero-content">
+        <p class="eyebrow">FaultBlogSystem</p>
+        <h1>Araç bilginizi paylaşın, arıza sürecinizi takip edin.</h1>
+        <p class="lead">Blog yazılarını okuyun ve giriş yaparak arıza bildirimlerinizi tek bir sade panelde yönetin.</p>
+        <div class="hero-actions">
+            <a class="btn btn-dark" asp-controller="Blogs" asp-action="Index">Blogları Gör</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn btn-outline-secondary" asp-controller="FaultReports" asp-action="Create">Arıza Bildir</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary" asp-controller="Auth" asp-action="Register">Hesap Oluştur</a>
+            }
+        </div>
+    </div>
+</section>
+<section class="section-heading">
+    <div>
+        <p class="eyebrow">Güncel içerikler</p>
+        <h2>Son blog yazıları</h2>
+    </div>
+    <a asp-controller="Blogs" asp-action="Index">Tümünü görüntüle</a>
+</section>
+<div class="row g-4">
+    @if (Model.Count == 0)
+    {
+        <div class="col-12"><div class="empty-state">Henüz blog yazısı yayınlanmadı.</div></div>
+    }
+    @foreach (var blog in Model)
+    {
+        <div class="col-md-6 col-lg-4">
+            <article class="content-card h-100">
+                <p class="card-meta">@blog.CreatedAt.ToLocalTime().ToString("dd MMM yyyy") · @blog.CreatedByUser.UserName</p>
+                <h3>@blog.Title</h3>
+                <p class="card-summary">@blog.Content</p>
+                <a asp-controller="Blogs" asp-action="Details" asp-route-id="@blog.Id">Devamını oku</a>
+            </article>
+        </div>
+    }
+</div>
